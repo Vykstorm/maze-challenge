@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Maze Game",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": [
+                "--width", "25",
+                "--height", "25",
+                "--complexity", "1",
+                "--rounds", "1200"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}

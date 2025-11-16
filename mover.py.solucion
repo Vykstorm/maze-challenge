@@ -1,0 +1,101 @@
+from random import choice
+
+
+MOVER_ARRIBA = 1
+MOVER_IZQUIERDA = 2
+MOVER_DERECHA = 3
+MOVER_ABAJO = 4
+
+casillas_exploradas = set()
+historico_movimientos = []
+
+def transformar_coordenadas(
+    x: int, y: int,
+    movimiento: int
+) -> tuple[int, int]:
+    if movimiento == MOVER_ARRIBA:
+        return x, y-1
+    elif movimiento == MOVER_ABAJO:
+        return x, y+1
+    elif movimiento == MOVER_IZQUIERDA:
+        return x-1,y
+    elif movimiento == MOVER_DERECHA:
+        return x+1,y
+
+def movimiento_opuesto(
+    movimiento: int
+):
+    if movimiento == MOVER_ARRIBA:
+        return MOVER_ABAJO
+    if movimiento == MOVER_ABAJO:
+        return MOVER_ARRIBA
+    if movimiento == MOVER_IZQUIERDA:
+        return MOVER_DERECHA
+    if movimiento == MOVER_DERECHA:
+        return MOVER_IZQUIERDA
+
+def distancia_manhattan(x, y, x2, y2):
+    return abs(x - x2) + abs(y - y2)
+
+
+def mover(
+    x: int, y: int,
+    pared_arriba: bool,
+    pared_izquierda: bool,
+    pared_derecha: bool,
+    pared_abajo: bool,
+    salida_x: int,
+    salida_y: int
+    ) -> int:
+    
+    paredes = [ pared_arriba, pared_izquierda, pared_derecha, pared_abajo ]
+    movimientos = [ MOVER_ARRIBA, MOVER_IZQUIERDA, MOVER_DERECHA, MOVER_ABAJO ]
+    posibles_movimientos = []
+    for movimiento, pared in zip(movimientos, paredes):
+        celda_x, celda_y = transformar_coordenadas(x, y, movimiento)
+        celda = (celda_x, celda_y)
+
+        if pared:
+            # No es posible mover si hay pared
+            casillas_exploradas.add(celda)
+            continue
+
+        # Descartamos movimientos a celdas que ya hemos explorado
+        if celda in casillas_exploradas:
+            casillas_exploradas.add(celda)
+            continue
+
+        # Descartamos ir de donde vinimos
+        if historico_movimientos and historico_movimientos[-1] == celda:
+            continue
+
+        posibles_movimientos.append(movimiento)
+
+
+    casillas_exploradas.add((x,y))
+
+    if not posibles_movimientos:
+        # Volvemos de donde vinimos
+        if historico_movimientos:
+            return movimiento_opuesto(historico_movimientos.pop())
+        return choice(movimientos)
+
+
+    # Si hay posibles movimientos, podemos escoger uno de ellos
+    movimiento = escoger_movimiento(posibles_movimientos, x, y, salida_x, salida_y)
+
+    historico_movimientos.append(movimiento)
+    return movimiento
+
+
+def escoger_movimiento(posibles_movimientos: list[int], x: int, y: int, salida_x: int, salida_y: int) -> int:
+    celdas = []
+    for posible_movimiento in posibles_movimientos:
+        celda_x, celda_y = transformar_coordenadas(x, y, posible_movimiento)
+        celdas.append( (celda_x, celda_y) )
+    
+    indices = list(range(0, len(posibles_movimientos)))
+    indices.sort(key=lambda indice: distancia_manhattan(celdas[indice][0], celdas[indice][1], salida_x, salida_y))
+    return posibles_movimientos[indices[0]]
+
+
